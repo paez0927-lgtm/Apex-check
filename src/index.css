@@ -5,3 +5,60 @@ h1,h2,.num { font-family:'Chakra Petch',system-ui,sans-serif; }
 .btn { width:100%; padding:14px; background:#ffb020; color:#1b2033; font-weight:600; border-radius:4px; }
 .campo { width:100%; padding:12px; background:#2a3150; border-radius:4px; margin-top:4px; }
 .opcion { width:100%; text-align:left; padding:14px; margin-top:10px; background:#2a3150; border-left:4px solid #d9363e; }
+
+main { padding-bottom: 110px !important; }
+.panel { background:#242b47; padding:14px; border-radius:8px; }
+.ganado { outline:2px solid #ffb020; }
+.chip { padding:6px 12px; border-radius:999px; background:#2a3150; }
+button { transition: transform .1s, background-color .2s; }
+button:active { transform: scale(.96); }
+button:disabled { opacity:.5; }
+.barra { border-radius:3px 3px 0 0; animation: crecer .5s ease-out; transform-origin: bottom; }
+.opcion, .pantalla { animation: entrar .25s ease-out; }
+.aro { width:220px; height:220px; margin:auto; border-radius:50%; display:grid; place-items:center;
+  background: conic-gradient(#ffb020 calc(var(--v) * 1%), #2a3150 0); }
+.aro > div { width:180px; height:180px; border-radius:50%; background:#1b2033; display:grid; place-items:center; }
+.nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:#242b47; padding-bottom:env(safe-area-inset-bottom); }
+.nav button { flex:1; padding:14px 2px; font-size:14px; }
+.nav button[aria-current] { color:#ffb020; box-shadow: inset 0 3px #ffb020; }
+@keyframes crecer { from { transform: scaleY(0) } }
+@keyframes entrar { from { opacity:0; transform: translateX(16px) } }
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+
+/* Profundidad y forma */
+body { min-height:100vh; background:
+  repeating-linear-gradient(115deg, transparent 0 38px, #ffffff06 38px 39px),
+  radial-gradient(90% 45% at 100% 0, #d9363e55, transparent),
+  radial-gradient(80% 40% at 0 35%, #4f8cff2e, transparent), #12162a;
+  background-attachment: fixed; }
+.marca { position:relative; padding:22px 20px 18px; overflow:hidden;
+  background:linear-gradient(120deg,#e5414a,#8f1d33 65%,#3a1730);
+  clip-path:polygon(0 0,100% 0,100% 72%,92% 100%,0 100%); }
+.marca::after { content:""; position:absolute; right:-10px; top:-20px; width:120px; height:160px; transform:skewX(-28deg);
+  background:linear-gradient(90deg,#ffb020 0 18px,transparent 18px 32px,#ffffff2b 32px 70px,transparent 70px); }
+.marca h1 { font-size:46px; line-height:.95; font-style:italic; text-transform:uppercase; text-shadow:3px 4px 0 #0006; }
+.marca h1 span { display:block; font-size:24px; letter-spacing:.3em; color:#ffd58a; }
+.marca p { margin-top:6px; font-size:14px; }
+h2 { letter-spacing:.02em; }
+.panel, .campo, .opcion { border:1px solid #ffffff14; box-shadow:inset 0 1px 0 #ffffff14, 0 10px 22px #0007; }
+.panel { background:linear-gradient(160deg,#303a63,#1d2340); border-top:2px solid #ffb02099; }
+.campo { background:#191e38; }
+.campo:focus { border-color:#ffb020; outline:none; }
+.btn { background:linear-gradient(180deg,#ffd166,#ffab0f 55%,#e58a00); text-transform:uppercase; letter-spacing:.06em;
+  font-family:'Chakra Petch',system-ui,sans-serif; box-shadow:inset 0 2px 0 #fff7, inset 0 -4px 0 #0003;
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px); }
+.btn:focus-visible { outline:3px solid #fff; outline-offset:-6px; }
+.opcion { background:linear-gradient(90deg,#343e6a,#222949); border-left:4px solid #ff4d57; }
+.chip { background:#252c4e; border:1px solid #ffffff1f; }
+.num { text-shadow:0 0 22px #ffb02066; }
+progress { appearance:none; height:10px; border-radius:9px; overflow:hidden; background:#10142a; }
+progress::-webkit-progress-bar { background:#10142a; }
+progress::-webkit-progress-value { background:linear-gradient(90deg,#d9363e,#ffb020); }
+progress::-moz-progress-bar { background:#ffb020; }
+.nav { margin:0; z-index:20; background:#171c35; border-top:1px solid #ffffff24; box-shadow:0 -8px 24px #0008; }
+.nav button { white-space:nowrap; padding:14px 0; font-size:13px; }
+main { padding-bottom: calc(90px + env(safe-area-inset-bottom)) !important; }
+.duelo { height:10px; margin-top:8px; border-radius:9px; overflow:hidden; background:#4f8cff; }
+.duelo i { display:block; height:100%; background:#ff4d57; transition:width .6s; animation:llenar .6s ease-out; }
+@keyframes llenar { from { width:50% } }
+.nav button { font-size:11px; }

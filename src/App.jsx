@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react'
 import { preguntas } from './preguntas'
 import Stats from './Stats'
+import Mas from './Mas'
+import Comparar from './Comparar'
+import Insignia from './Insignia'
+import { Numero, Grafica, Logros, Ruleta } from './Extras'
 
 const RANGOS = ['Sin rango', 'Rookie', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Master', 'Apex Predator']
 const LEYENDAS = { Agresivo: 'Wraith', Estratega: 'Caustic', Apoyo: 'Lifeline' }
@@ -60,6 +64,12 @@ function totales(partidas) {
   const dano = partidas.length ? partidas.reduce((s, p) => s + p.dano, 0) / partidas.length : ''
   return { kills, muertes, kd, dano }
 }
+// Cada jugador guarda sus datos por separado
+const PERFILES = 'apex-check-perfiles'
+const id = d => `${d.plataforma}:${d.nombre.trim().toLowerCase()}`
+function perfiles() {
+  try { return JSON.parse(localStorage.getItem(PERFILES)) || {} } catch { return {} }
+}
 const PARTIDA = { leyenda: '', kills: '', dano: '', puesto: '', murio: true }
 
 export default function App() {
@@ -73,8 +83,26 @@ export default function App() {
   const t = totales(delModo)
   const general = totales(d.partidas)
   const ultima = delModo.at(-1)
+  // Al abrir el inicio se consultan victorias y K/D de la cuenta
+  useEffect(() => {
+    if (paso !== 'inicio') return
+    const quien = id(d)
+    fetch(`/api/player?player=${encodeURIComponent(d.nombre.trim())}&platform=${d.plataforma}`, { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(j => j && setD(v => (id(v) === quien ? { ...v, api: { wins: j.wins, kd: j.kd } } : v)))
+      .catch(() => {})
+  }, [paso])
+  function salir() {
+    try { localStorage.setItem(PERFILES, JSON.stringify({ ...perfiles(), [id(d)]: d })) } catch {}
+    setD(VACIO); setP(PARTIDA); setResp([]); setMsg(''); setModo('publicas'); setPaso('datos')
+  }
+  function entrar() {
+    const guardado = perfiles()[id(d)]
+    if (guardado) setD(guardado)
+    setPaso('inicio')
+  }
   function guardarPartida() {
-    const nueva = { modo, leyenda: p.leyenda, kills: Math.max(0, Math.floor(Number(p.kills))), dano: Math.max(0, Number(p.dano)), puesto: p.puesto, murio: p.murio }
+    const nueva = { fecha: Date.now(), modo, leyenda: p.leyenda, kills: Math.max(0, Math.floor(Number(p.kills))), dano: Math.max(0, Number(p.dano)), puesto: p.puesto, murio: p.murio }
     setD(v => ({ ...v, partidas: [...v.partidas, nueva] }))
     setP(PARTIDA)
   }
@@ -89,7 +117,7 @@ export default function App() {
       const j = await r.json()
       if (!r.ok) return setMsg(j.error)
       const rank = RANGOS.find(n => n === j.rank)
-      if (rank) setD(v => ({ ...v, rank }))
+      if (rank) setD(v => ({ ...v, rank, div: j.div }))
       setMsg(`Encontrado: ${j.name}, nivel ${j.level}. Completa lo que falte.`)
     } catch { setMsg('No se pudo conectar. Ingresa tus datos a mano.') }
   }
@@ -97,14 +125,17 @@ export default function App() {
   const res = paso === 'fin' ? calcular(resp, { rank: d.rank, kd: general.kd, dano: general.dano, wins: '' }) : null
   return (
     <main className="max-w-md mx-auto p-5 space-y-4">
-      <h1 className="text-3xl">Apex Check</h1>
+      <header className="marca">
+        <h1><span>Apex</span><b>Check</b></h1>
+        <p>Mide tu juego. Reta a tu escuadra.</p>
+      </header>
       {paso === 'datos' && <>
         <label className="block">Gamertag<input className="campo" value={d.nombre} onChange={set('nombre')} /></label>
         <label className="block">Plataforma
           <select className="campo" value={d.plataforma} onChange={set('plataforma')}>
             <option value="PC">PC</option><option value="PS4">PlayStation</option><option value="X1">Xbox</option>
           </select></label>
-        <button className="btn" disabled={!d.nombre} onClick={() => setPaso('inicio')}>Guardar</button>
+        <button className="btn" disabled={!d.nombre.trim()} onClick={entrar}>Entrar</button>
       </>}
       {paso === 'inicio' && <>
         <h2 className="text-2xl">{d.nombre}</h2>
@@ -114,12 +145,25 @@ export default function App() {
               className={`p-3 rounded ${modo === k ? 'bg-[#d9363e] font-semibold' : 'bg-[#2a3150]'}`}>{n}</button>)}
         </div>
         {modo === 'ranked' && <>
+          <Insignia rango={d.rank} div={d.div} />
+          {!['Sin rango', 'Master', 'Apex Predator'].includes(d.rank) &&
+            <label className="block">División<select className="campo" value={d.div || 4} onChange={set('div')}>
+              {['IV', 'III', 'II', 'I'].map((n, i) => <option key={n} value={4 - i}>{n}</option>)}</select></label>}
           <label className="block">Rango<select className="campo" value={d.rank} onChange={set('rank')}>{RANGOS.map(r => <option key={r}>{r}</option>)}</select></label>
           <button className="underline" onClick={buscar}>Traer mi rango</button>
           <p aria-live="polite">{msg}</p>
         </>}
-        <p className="num text-7xl text-[#ffb020]">{t.kd || '0.00'}<span className="text-xl"> K/D</span></p>
+        <div className="grid grid-cols-2 gap-3 text-center">
+          {[['Victorias', d.api?.wins, delModo.filter(x => Number(x.puesto) === 1).length, 0],
+            ['K/D', d.api?.kd, t.kd || 0, 2]].map(([n, deApi, propio, dec]) =>
+            <div key={n} className="panel">
+              <p>{n}</p>
+              <p className="num text-5xl text-[#ffb020]"><Numero valor={deApi ?? propio} decimales={dec} /></p>
+              <p className="text-xs opacity-70">{deApi != null ? 'De tu cuenta' : 'De tus partidas'}</p>
+            </div>)}
+        </div>
         <p>{delModo.length} partidas, {t.kills} kills, {t.muertes} muertes</p>
+        <Grafica key={modo + delModo.length} partidas={delModo} />
         <h2 className="text-xl">Última partida</h2>
         {ultima
           ? <p>{ultima.leyenda && `${ultima.leyenda}: `}{ultima.kills} kills, {ultima.dano} de daño{ultima.puesto && `, puesto ${ultima.puesto}`}{ultima.murio ? '' : ', sin morir'}</p>
@@ -137,11 +181,13 @@ export default function App() {
         <label className="flex gap-2"><input type="checkbox" checked={p.murio} onChange={e => setP({ ...p, murio: e.target.checked })} />Morí en esta partida</label>
         <button className="btn" disabled={p.kills === '' || !p.leyenda} onClick={guardarPartida}>Registrar partida en {MODOS[modo].toLowerCase()}</button>
         {ultima && <button className="underline block" onClick={() => setD(v => ({ ...v, partidas: v.partidas.filter(x => x !== ultima) }))}>Borrar última partida</button>}
-        <button className="btn" onClick={() => { setResp([]); setPaso('quiz') }}>Empezar quiz</button>
-        <button className="btn" onClick={() => setPaso('stats')}>Ver stats en vivo</button>
-        <button className="underline" onClick={() => setPaso('datos')}>Editar mis datos</button>
+        <button className="underline block" onClick={salir}>Salir y usar otro gamertag</button>
       </>}
       {paso === 'stats' && <Stats nombre={d.nombre} plataforma={d.plataforma} volver={() => setPaso('inicio')} />}
+      {paso === 'logros' && <Logros partidas={d.partidas} />}
+      {paso === 'ruleta' && <Ruleta leyendas={LEGENDS} />}
+      {paso === 'mas' && <Mas d={d} setD={setD} abrirQuiz={() => { setResp([]); setPaso('quiz') }} />}
+      {paso === 'comparar' && <Comparar d={d} />}
       {paso === 'quiz' && <>
         <progress className="w-full" value={resp.length} max={preguntas.length} />
         <h2 className="text-xl">{preguntas[resp.length][0]}</h2>
@@ -151,13 +197,20 @@ export default function App() {
           }}>{o[0]}</button>)}
       </>}
       {res && <>
-        <p className="num text-8xl text-[#ffb020]">{res.puntaje}<span className="text-2xl">/100</span></p>
+        <div className="aro pantalla" style={{ '--v': res.puntaje }}><div>
+          <p className="num text-6xl text-[#ffb020]"><Numero valor={res.puntaje} /><span className="text-xl">/100</span></p>
+        </div></div>
         <h2 className="text-2xl">Estilo {res.estilo.toLowerCase()}, prueba con {LEYENDAS[res.estilo]}</h2>
         <p>{CONSEJOS[res.estilo]}</p>
         {res.soloQuiz && <p>Este puntaje sale solo del quiz. Agrega datos para que sea más completo.</p>}
         <button className="btn" onClick={() => compartir(d.nombre, res)}>Compartir resultado</button>
         <button className="underline" onClick={() => setPaso('inicio')}>Volver al inicio</button>
       </>}
+      {paso !== 'datos' && <nav className="nav">
+        {[['inicio', 'Inicio'], ['ruleta', 'Ruleta'], ['logros', 'Logros'], ['comparar', 'Comparar'], ['stats', 'En vivo'], ['mas', 'Más']].map(([k, n]) =>
+          <button key={k} aria-current={paso === k || (k === 'mas' && ['quiz', 'fin'].includes(paso)) ? 'page' : undefined}
+            onClick={() => { navigator.vibrate?.(10); setPaso(k); window.scrollTo(0, 0) }}>{n}</button>)}
+      </nav>}
       <footer className="text-sm opacity-70 pt-6">Datos de <a className="underline" href="https://apexlegendsstatus.com">Apex Legends Status</a>. App no oficial.</footer>
     </main>
   )

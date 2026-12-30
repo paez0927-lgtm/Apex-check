@@ -14,10 +14,17 @@ export default async function handler(req, res) {
     const limpiar = lista => lista.filter(s => s && s.value !== undefined && Number(s.value) >= 0)
       .map(s => ({ nombre: s.name, valor: s.value }))
     const sel = data.legends?.selected
+    // Victorias y K/D solo vienen si el jugador tiene esos rastreadores
+    const total = data.total || {}
+    const num = v => (Number(v) >= 0 && v !== null && v !== '' ? Number(v) : null)
+    const victorias = Object.entries(total).filter(([k]) => /(^|_)wins?($|_)/i.test(k))
+      .map(([, s]) => num(s?.value)).filter(v => v !== null)
     res.setHeader('Cache-Control', 'no-store')
     res.status(200).json({
       name, level, rank: rank?.rankName, div: rank?.rankDiv, score: rank?.rankScore,
       totales: limpiar(Object.values(data.total || {})),
+      wins: victorias.length ? Math.max(...victorias) : null,
+      kd: num(total.kd?.value),
       leyenda: sel?.LegendName,
       statsLeyenda: limpiar(Object.values(sel?.data || {})),
     })

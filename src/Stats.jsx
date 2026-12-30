@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Insignia from './Insignia'
 
 export default function Stats({ nombre, plataforma, volver }) {
   const [j, setJ] = useState(null)
@@ -29,6 +30,7 @@ export default function Stats({ nombre, plataforma, volver }) {
       <p aria-live="polite">{msg}</p>
       {j && <>
         <p>Actualizado a las {j.hora}</p>
+        <Insignia rango={j.rank} div={j.div} />
         <p>Nivel {j.level}. Ranked: {j.rank} {j.div || ''} {j.score != null && `(${j.score} RP)`}</p>
         <h2 className="text-xl">Totales</h2>
         {lista(j.totales)}
