@@ -1,0 +1,7 @@
+@import "tailwindcss";
+body { background:#1b2033; color:#eef0f6; font-family:Barlow,system-ui,sans-serif;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+h1,h2,.num { font-family:'Chakra Petch',system-ui,sans-serif; }
+.btn { width:100%; padding:14px; background:#ffb020; color:#1b2033; font-weight:600; border-radius:4px; }
+.campo { width:100%; padding:12px; background:#2a3150; border-radius:4px; margin-top:4px; }
+.opcion { width:100%; text-align:left; padding:14px; margin-top:10px; background:#2a3150; border-left:4px solid #d9363e; }
